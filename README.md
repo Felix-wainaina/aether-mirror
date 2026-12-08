@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# AetherOS — Multimodal Smart Mirror Simulation
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> **ICS 2402: Human-Computer Interaction** · Designed & engineered by **Felix Wainaina**
 
-Currently, two official plugins are available:
+**AetherOS** is an interactive smart mirror simulation built with **React**, **TypeScript**, **Tailwind CSS v4**, **Motion**, **GSAP**, and native browser **MediaDevices + Web Speech APIs**. It models the optical physics, peripheral ergonomics, and multimodal input/output patterns of a residential two-way dielectric smart mirror.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Core Multimodal Capabilities
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Real-Time Optical Mirror Reflection (`getUserMedia`)**
+   - Streams front-facing HD video with true horizontal mirror inversion (`scaleX(-1)`), exposure/luminance calibration, and a privacy-by-design hardware shutter toggle.
+   - Automatically transitions to an ambient Obsidian Glass simulation if a webcam is unavailable or paused.
 
-## Expanding the Oxlint configuration
+2. **Peripheral Smart Mirror Information Architecture**
+   - Keeps the central 45% viewport completely unobstructed for grooming and posture alignment.
+   - Anchors glanceable telemetry along the outer edges: **Time & Date**, **Daily Agenda**, **Morning Briefing**, **Atmospheric Weather**, **Personal Wellness & Hydration**, and **Room Climate**.
+   - Supports three tap- or voice-controlled HUD density modes: `Ambient`, `Minimal`, and `Clear`.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+3. **Capacitive Tap-Based Interaction**
+   - Direct glass tap refraction ripples, interactive task completion & quick-add reminders, hydration logging, vanity LED ring-light presets (`Off`, `Daylight`, `Warm`, `Studio`), and synthesized Web Audio spatial earcons.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+4. **Bidirectional Speech Interaction (`SpeechRecognition` + `SpeechSynthesis`)**
+   - Hands-free voice commands with real-time transcript captions and natural spoken audio responses (including a one-phrase *"Start my morning routine"* briefing).
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+---
+
+## Supported Voice Commands
+
+| Category | Example Spoken Phrases |
+| :--- | :--- |
+| **Daily Routines** | *"Start my morning routine"*, *"What is the weather?"*, *"Check my schedule"* |
+| **Briefings & Vitals** | *"Read my morning briefing"*, *"Check my wellness vitals"*, *"What time is it?"* |
+| **Task Creation** | *"Remind me to submit ICS 2402 CAT"* |
+| **Vanity Lighting** | *"Turn on warm light"*, *"Turn on daylight"*, *"Turn on studio light"*, *"Lights off"* |
+| **HUD & Privacy** | *"Clear mirror"*, *"Minimal mode"*, *"Show all widgets"*, *"Camera off"* |
+
+---
+
+## Local Development
+
+```bash
+git clone [https://github.com/Felix-wainaina/aether-mirror.git](https://github.com/Felix-wainaina/aether-mirror.git)
+cd aether-mirror
+npm install
+npm run dev

@@ -41,7 +41,7 @@ export function useMirrorSpeech({
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>('idle');
   const [transcript, setTranscript] = useState<string>('');
   const [assistantReply, setAssistantReply] = useState<string>(
-    'Tap the mic or say "Mirror, give me my briefing."'
+    'Tap the mic or say "Start my morning routine."'
   );
   const [isMuted, setIsMuted] = useState<boolean>(false);
 
@@ -63,7 +63,11 @@ export function useMirrorSpeech({
   const speak = useCallback((text: string) => {
     setAssistantReply(text);
 
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || contextRef.current.isMuted) {
+    if (
+      typeof window === 'undefined' ||
+      !('speechSynthesis' in window) ||
+      contextRef.current.isMuted
+    ) {
       setVoiceStatus('idle');
       return;
     }
@@ -101,32 +105,67 @@ export function useMirrorSpeech({
       setTranscript(rawPhrase);
       setVoiceStatus('processing');
 
-      const { schedule: currentSchedule, briefings: currentBriefings, weatherSummary: weather } =
-        contextRef.current;
+      const {
+        schedule: currentSchedule,
+        briefings: currentBriefings,
+        weatherSummary: weather,
+      } = contextRef.current;
 
       let action: VoiceCommandAction;
 
-      if (normalized.includes('time') || normalized.includes('date') || normalized.includes('day')) {
+      if (normalized.includes('morning routine') || normalized.includes('start my day')) {
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+        const nextTask = currentSchedule.find((item) => !item.completed);
+        const taskPart = nextTask
+          ? `Your first upcoming task is ${nextTask.title} at ${nextTask.time}.`
+          : 'Your agenda is clear today.';
+        action = {
+          spokenReply: `Good morning Felix. It is ${timeStr}. ${weather} ${taskPart} Activating daylight vanity illumination.`,
+          setHudMode: 'ambient',
+          setLightPreset: 'daylight',
+        };
+      } else if (
+        normalized.includes('time') ||
+        normalized.includes('date') ||
+        normalized.includes('day')
+      ) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString([], {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        });
         action = {
           spokenReply: `It is currently ${timeStr} on ${dateStr}.`,
           setWidgetVisibility: { id: 'clock', visible: true },
         };
-      } else if (normalized.includes('weather') || normalized.includes('temperature') || normalized.includes('rain')) {
+      } else if (
+        normalized.includes('weather') ||
+        normalized.includes('temperature') ||
+        normalized.includes('rain')
+      ) {
         action = {
           spokenReply: weather,
           setWidgetVisibility: { id: 'weather', visible: true },
         };
       } else if (normalized.includes('remind me to ')) {
         const taskText = rawPhrase.replace(/.*remind me to /i, '').trim();
-        action = {
-          spokenReply: `Added "${taskText}" to your mirror schedule.`,
-          addScheduleTitle: taskText,
-          setWidgetVisibility: { id: 'schedule', visible: true },
-        };
-      } else if (normalized.includes('schedule') || normalized.includes('tasks') || normalized.includes('agenda')) {
+        action = taskText
+          ? {
+              spokenReply: `Added "${taskText}" to your mirror schedule.`,
+              addScheduleTitle: taskText,
+              setWidgetVisibility: { id: 'schedule', visible: true },
+            }
+          : {
+              spokenReply: 'What would you like me to remind you to do?',
+            };
+      } else if (
+        normalized.includes('schedule') ||
+        normalized.includes('tasks') ||
+        normalized.includes('agenda')
+      ) {
         const pending = currentSchedule.filter((item) => !item.completed);
         const summary =
           pending.length === 0
@@ -136,15 +175,24 @@ export function useMirrorSpeech({
           spokenReply: summary,
           setWidgetVisibility: { id: 'schedule', visible: true },
         };
-      } else if (normalized.includes('briefing') || normalized.includes('news') || normalized.includes('headlines')) {
+      } else if (
+        normalized.includes('briefing') ||
+        normalized.includes('news') ||
+        normalized.includes('headlines')
+      ) {
         const topHeadline = currentBriefings[0]?.headline ?? 'No new headlines at the moment.';
         action = {
           spokenReply: `Here is your top briefing: ${topHeadline}`,
           setWidgetVisibility: { id: 'briefing', visible: true },
         };
-      } else if (normalized.includes('health') || normalized.includes('wellness') || normalized.includes('vitals')) {
+      } else if (
+        normalized.includes('health') ||
+        normalized.includes('wellness') ||
+        normalized.includes('vitals')
+      ) {
         action = {
-          spokenReply: 'Your wellness vitals look balanced: 7 hours 40 minutes of sleep and 68 beats per minute resting heart rate.',
+          spokenReply:
+            'Your wellness vitals look balanced: 7 hours 40 minutes of sleep and 68 beats per minute resting heart rate.',
           setWidgetVisibility: { id: 'wellness', visible: true },
         };
       } else if (normalized.includes('warm light') || normalized.includes('warm glow')) {
@@ -167,9 +215,14 @@ export function useMirrorSpeech({
           spokenReply: 'Turning off vanity edge illumination.',
           setLightPreset: 'off',
         };
-      } else if (normalized.includes('clear mirror') || normalized.includes('hide all') || normalized.includes('clean mode')) {
+      } else if (
+        normalized.includes('clear mirror') ||
+        normalized.includes('hide all') ||
+        normalized.includes('clean mode')
+      ) {
         action = {
-          spokenReply: 'Clearing the mirror surface. Say "Show ambient HUD" whenever you want widgets back.',
+          spokenReply:
+            'Clearing the mirror surface. Say "Show ambient HUD" whenever you want widgets back.',
           setHudMode: 'clear',
         };
       } else if (normalized.includes('minimal')) {
@@ -177,7 +230,11 @@ export function useMirrorSpeech({
           spokenReply: 'Switching to minimal corner telemetry.',
           setHudMode: 'minimal',
         };
-      } else if (normalized.includes('show all') || normalized.includes('ambient') || normalized.includes('full hud')) {
+      } else if (
+        normalized.includes('show all') ||
+        normalized.includes('ambient') ||
+        normalized.includes('full hud')
+      ) {
         action = {
           spokenReply: 'Restoring full peripheral smart mirror HUD.',
           setHudMode: 'ambient',
@@ -187,13 +244,18 @@ export function useMirrorSpeech({
           spokenReply: 'Engaging camera privacy shutter.',
           toggleCameraPrivacy: true,
         };
-      } else if (normalized.includes('hello') || normalized.includes('hi mirror') || normalized.includes('hey mirror')) {
+      } else if (
+        normalized.includes('hello') ||
+        normalized.includes('hi mirror') ||
+        normalized.includes('hey mirror')
+      ) {
         action = {
-          spokenReply: 'Good day. AetherOS is active. Ask me about the weather, your schedule, lighting, or morning briefing.',
+          spokenReply:
+            'Good day. AetherOS is active. Ask me about the weather, your schedule, lighting, or morning routine.',
         };
       } else {
         action = {
-          spokenReply: `I heard "${rawPhrase}". Try asking for the weather, your schedule, morning briefing, warm light, or clear mirror.`,
+          spokenReply: `I heard "${rawPhrase}". Try asking for your morning routine, the weather, your schedule, warm light, or clear mirror.`,
         };
       }
 
